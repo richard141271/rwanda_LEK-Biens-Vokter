@@ -1,0 +1,150 @@
+'use client';
+
+import { createClient } from '@/utils/supabase/client';
+import { useEffect, useState } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
+import { LogOut, QrCode } from 'lucide-react';
+import Link from 'next/link';
+import { useRegion } from '@/lib/i18n/LanguageContext';
+// VoiceAssistant removed by user request
+
+export default function Header() {
+  const [profile, setProfile] = useState<any>(null);
+  const [mounted, setMounted] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const supabase = createClient();
+  const { t, region, languageCode, setLanguageCode } = useRegion();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (mounted) {
+      const fetchData = async () => {
+        try {
+            const { data: { user }, error } = await supabase.auth.getUser();
+            if (error || !user) {
+                // If we are on a protected route and no user, we might want to redirect, 
+                // but Next.js middleware or page logic usually handles that.
+                // For the header, we just stop.
+                return;
+            }
+    
+            // Fetch Profile
+            const { data: profileData } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', user.id)
+            .single();
+            
+            // Safe check if component is still mounted would be ideal, but for now:
+            setProfile(profileData || { full_name: user.user_metadata?.full_name });
+        } catch (e) {
+            console.error("Header fetch error", e);
+        }
+      };
+      fetchData();
+    }
+  }, [mounted]);
+
+  // Hide on auth pages
+  if (pathname === '/login' || pathname === '/register' || pathname === '/' || pathname === '/about' || pathname === '/signin' || pathname === '/lei-en-kube' || pathname.startsWith('/info/')) return null;
+
+  if (!mounted) return null;
+
+  const handleSignOut = async () => {
+    try {
+        await supabase.auth.signOut();
+        // Force hard reload to clear any client state if needed, or just push
+        window.location.href = '/'; 
+    } catch (e) {
+        console.error("Sign out error", e);
+        router.push('/');
+    }
+  };
+
+  const handleScan = async () => {
+      // Simulation of QR Scan
+      const input = prompt("Simulert QR-skanner: Skriv inn kubenr (f.eks. 101) eller 'scan' for kamera");
+      if (!input) return;
+
+      const hiveNum = input.match(/\d+/)?.[0]?.padStart(3, '0');
+      if (hiveNum) {
+          const fullNum = `KUBE-${hiveNum}`;
+          
+          const { data: hive } = await supabase
+            .from('hives')
+            .select('id, apiary_id')
+            .eq('hive_number', fullNum)
+            .single();
+
+          if (hive) {
+                  // Navigate to Inspection page directly - REMOVED autoVoice
+                  router.push(`/hives/${hive.id}/new-inspection`);
+                  // REMOVED voice feedback
+                  alert("Kube funnet. Starter inspeksjon.");
+              } else {
+              alert('Kube ikke funnet. Opprett ny?');
+          }
+      }
+  };
+
+  return (
+    <>
+      <div className="md:hidden flex flex-col w-full z-40 fixed top-0 left-0 right-0"> 
+        {/* Top Yellow Bar */}
+        <div className="bg-[#F79009] text-black px-4 py-3 flex items-center justify-between shadow-sm relative z-50 h-[72px]">
+          {/* Left: Logo */}
+          <div className="flex-shrink-0">
+             <img src="/icon.png" alt="Logo" className="w-12 h-12 rounded-full border-2 border-black/10" />
+          </div>
+
+          {/* Center: Title & Name */}
+          <div className="flex-1 text-center mx-2 flex flex-col justify-center">
+             <h1 className="font-bold text-xl leading-tight tracking-tight">{t('app.title')}</h1>
+             <p className="text-sm font-medium opacity-80 mt-0.5">{profile?.full_name || t('common.loading')}</p>
+          </div>
+
+          {/* Right: Language selector */}
+          <select
+            value={languageCode}
+            onChange={(e) => setLanguageCode(e.target.value)}
+            aria-label={t('settings.language')}
+            className="bg-black/10 text-black text-xs font-bold rounded-lg px-2 py-1 outline-none border border-black/10"
+          >
+            {region.languages.map((l) => (
+              <option key={l.code} value={l.code}>{l.label}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Bottom Black Bar - Hide on Dashboard as it has its own controls */}
+        {pathname !== '/dashboard' && (
+          <div className="bg-black text-white px-4 py-2 flex justify-between items-center shadow-md z-40 h-[44px]">
+            {/* Left: QR Scan Button */}
+            <Link 
+              href="/scan" 
+              className="text-honey-500 flex items-center gap-2 font-bold text-xs uppercase hover:text-white transition-colors"
+            >
+              <QrCode className="w-5 h-5" />
+              {t('nav.scan')}
+            </Link>
+
+            {/* Right: Log Out */}
+            <button 
+              onClick={handleSignOut}
+              className="bg-[#F79009] text-black text-xs font-bold py-1.5 px-4 rounded-lg uppercase tracking-wider hover:bg-yellow-400 transition-colors shadow-sm"
+            >
+              {t('nav.logout')}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Spacer to prevent content overlap */}
+      <div className={`md:hidden w-full transition-all duration-200 ${pathname !== '/dashboard' ? 'h-[116px]' : 'h-[72px]'}`}></div>
+    </>
+  );
+}

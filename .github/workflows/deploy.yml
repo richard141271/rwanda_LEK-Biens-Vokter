@@ -1,0 +1,22 @@
+# .github/workflows/deploy.yml (i rwanda-repoet)
+name: Deploy Rwanda
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            cd /opt/lek-apps/rwanda
+            git pull origin main
+            cd /opt/lek-apps
+            docker compose build --build-arg GITHUB_SHA=${{ github.sha }} rwanda
+            docker compose up -d rwanda
+            docker image prune -f
