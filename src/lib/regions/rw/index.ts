@@ -1,6 +1,7 @@
 import type { Region } from "../types";
 import { messages as rw } from "./messages";
 import { messages as en } from "./messages.en";
+import { messages as nb } from "../no/messages";
 
 // Rwanda: Kinyarwanda + engelsk, RAB/RICA, to regntider, afrikanske bier.
 export const RW: Region = {
@@ -11,6 +12,7 @@ export const RW: Region = {
   languages: [
     { code: "rw", label: "Kinyarwanda", messages: rw },
     { code: "en", label: "English", messages: en },
+    { code: "nb", label: "Norsk", messages: nb },
   ],
   authorities: [
     { name: "RAB (Rwanda Agriculture Board)", url: "https://www.rab.gov.rw" },
@@ -46,4 +48,13 @@ export const RW: Region = {
   pests: ["Varroa destructor", "Small hive beetle", "Ants"],
   dateFormat: "dd/MM/yyyy",
   units: { area: "m²", volume: "L", currency: "RWF" },
+  registration: {
+    accountTypes: ["beekeeper", "tenant"],
+    showReferralCode: true,
+    showMembership: false,
+    showInterests: false,
+    showEconomy: false,
+    showPostalCode: false,
+    postalCityLookup: false,
+  },
 };

@@ -15,6 +15,17 @@ export type Regulation = { key: string; title: string; summary: string };
 
 export type Season = { name: string; months: number[]; focus: string };
 
+// Hver landpakke bestemmer hvilke felt registreringsskjemaet skal vise.
+export type RegistrationConfig = {
+  accountTypes: Array<"beekeeper" | "tenant">;
+  showReferralCode: boolean;
+  showMembership: boolean;
+  showInterests: boolean;
+  showEconomy: boolean;
+  showPostalCode: boolean;
+  postalCityLookup: boolean;
+};
+
 export type Region = {
   code: RegionCode;
   name: string; // "Norge" | "Rwanda"
@@ -28,4 +39,5 @@ export type Region = {
   pests: string[];
   dateFormat: string; // "dd.MM.yyyy" | "dd/MM/yyyy"
   units: { area: string; volume: string; currency: string };
+  registration: RegistrationConfig;
 };

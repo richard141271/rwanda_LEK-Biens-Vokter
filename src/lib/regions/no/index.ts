@@ -21,4 +21,13 @@ export const NO: Region = {
   pests: ["Varroa destructor"],
   dateFormat: "dd.MM.yyyy",
   units: { area: "m²", volume: "L", currency: "NOK" },
+  registration: {
+    accountTypes: ["beekeeper", "tenant"],
+    showReferralCode: true,
+    showMembership: true,
+    showInterests: true,
+    showEconomy: true,
+    showPostalCode: true,
+    postalCityLookup: true,
+  },
 };

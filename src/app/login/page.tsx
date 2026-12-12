@@ -4,6 +4,7 @@ import { createClient } from '@/utils/supabase/client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRegion } from '@/lib/i18n/LanguageContext';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -12,6 +13,7 @@ export default function LoginPage() {
   const [message, setMessage] = useState('');
   const router = useRouter();
   const supabase = createClient();
+  const { t } = useRegion();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,12 +26,12 @@ export default function LoginPage() {
         password,
       });
       if (error) throw error;
-      
+
       // Suksess! Send til dashboard
       // Bruker window.location for å sikre en hard reload og unngå client-side state feil ved innlogging
       window.location.href = '/dashboard';
     } catch (error: any) {
-      setMessage('Kunne ikke logge inn: ' + error.message);
+      setMessage(t('auth.login.errorPrefix') + error.message);
     } finally {
       setLoading(false);
     }
@@ -40,28 +42,28 @@ export default function LoginPage() {
       <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-8 border border-honey-100">
         <div className="text-center mb-6">
           <Link href="/" className="text-honey-600 font-medium hover:underline text-sm mb-4 inline-block">
-            ← Tilbake til forsiden
+            {t('auth.backToHome')}
           </Link>
           <h1 className="text-2xl font-bold text-gray-900">
-            Logg inn i Bigården
+            {t('auth.login.title')}
           </h1>
         </div>
-        
+
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">E-postadresse</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t('auth.email')}</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="din@epost.no"
+              placeholder={t('auth.emailPlaceholder')}
               required
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-honey-500 outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Passord</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t('auth.password')}</label>
             <input
               type="password"
               value={password}
@@ -77,17 +79,17 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full bg-honey-500 hover:bg-honey-600 text-white font-bold py-3 px-4 rounded-lg transition-colors disabled:opacity-50"
           >
-            {loading ? 'Logger inn...' : 'Logg inn'}
+            {loading ? t('auth.login.loading') : t('auth.login.submit')}
           </button>
         </form>
 
         <div className="mt-6 text-center border-t pt-6">
-          <p className="text-gray-600 mb-2">Ny birøkter eller vil du leie kube?</p>
+          <p className="text-gray-600 mb-2">{t('auth.register.prompt')}</p>
           <Link
             href="/register"
             className="text-honey-600 hover:text-honey-700 font-bold hover:underline"
           >
-            Registrer ny konto her
+            {t('auth.register.link')}
           </Link>
         </div>
 
